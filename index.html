@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hireovate Career Accelerator Toolkit</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React and ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        (() => {
+            const { useState, useRef, useEffect } = React;
+
+            // ========================================================
+            // INLINE ICONS: Eliminates CDN failures and "undefined" crashes
+            // ========================================================
+            const FileText = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>;
+            const Zap = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>;
+            const Mic = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>;
+            const UploadCloud = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>;
+            const CheckCircle = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>;
+            const AlertCircle = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>;
+            const Lightbulb = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>;
+            const Sparkles = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>;
+            const Copy = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>;
+            const TrendingUp = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>;
+            const Eye = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>;
+            const Clock = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>;
+            const Square = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>;
+            const Play = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>;
+            const Target = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>;
+            const Globe = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>;
+            const ArrowUpRight = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="7" x2="17" y1="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>;
+            const ChevronLeft = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>;
+            const Briefcase = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>;
+
+            // ========================================================
+            // BEGIN EXACT VERBATIM COPY OF v1.0.0-STABLE LOGIC
+            // ========================================================
+
+            const API_KEY = ""; // Provided by the environment
+
+            // Custom clipboard copy function that works across iFrames
+            const copyToClipboard = (text) => {
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                } catch (err) {
+                    console.error('Fallback copy failed', err);
+                }
+                document.body.removeChild(textArea);
+            };
+
+            const fetchWithRetry = async (url, options, retries = 5) => {
+              const delays = [1000, 2000, 4000, 8000, 16000];
+              for (let i = 0; i < retries; i++) {
+                try {
+                  const response = await fetch(url, options);
+                  if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                  return await response.json();
+                } catch (err) {
+                  if (i === retries - 1) throw err;
+                  await new Promise(res => setTimeout(res, delays[i])); 
+                }
+              }
+            };
+
+            const callGemini = async (systemPrompt, userPrompt, resumeData, schema = null) => {
+              const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${API_KEY}`;
+              
+              const parts = [];
+              if (resumeData?.type === 'pdf' && resumeData?.base64) {
+                parts.push({ inlineData: { mimeType: "application/pdf", data: resumeData.base64 } });
+              } else if (resumeData?.type === 'text' && resumeData?.text) {
+                parts.push({ text: `Candidate Document:\n${resumeData.text}\n\n` });
+              }
+
+              parts.push({ text: userPrompt });
+
+              const payload = {
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                contents: [{ role: "user", parts: parts }],
+              };
+
+              if (schema) {
+                payload.generationConfig = {
+                  responseMimeType: "application/json",
+                  responseSchema: schema
+                };
+              }
+
+              const data = await fetchWithRetry(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+              });
+
+              const responseText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (!responseText) throw new Error("Invalid response from AI");
+              return schema ? JSON.parse(responseText) : responseText;
+            };
+
+            // --- Schemas ---
+            const analysisSchema = {
+              type: "OBJECT",
+              properties: {
+                matchScore: { type: "NUMBER" },
+                executiveSummary: { type: "STRING" },
+                focusAreas: { type: "STRING" },
+                recommendations: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      advice: { type: "STRING" },
+                      originalExample: { type: "STRING" },
+                      rewrittenExample: { type: "STRING" }
+                    }
+                  }
+                }
+              }
+            };
+
+            const outreachSchema = {
+              type: "OBJECT",
+              properties: {
+                outreachImportance: { type: "STRING" },
+                templates: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      strategyName: { type: "STRING" },
+                      subjectLine: { type: "STRING" },
+                      messageBody: { type: "STRING" },
+                      psychologicalAngle: { type: "STRING" }
+                    }
+                  }
+                }
+              }
+            };
+
+            const questionsSchema = {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  question: { type: "STRING" },
+                  hiddenMotive: { type: "STRING" }
+                }
+              }
+            };
+
+            const singleGradingSchema = {
+              type: "OBJECT",
+              properties: {
+                score1to100: { type: "NUMBER" },
+                detailedAnalysis: { type: "STRING" },
+                improvementAreas: { type: "STRING" },
+                recommendedAnswer: { type: "STRING" }
+              }
+            };
+
+            const sessionSummarySchema = {
+              type: "OBJECT",
+              properties: {
+                overallSynthesis: { type: "STRING" },
+                keyStrengths: { type: "ARRAY", items: { type: "STRING" } },
+                priorityFocusAreas: { type: "ARRAY", items: { type: "STRING" } },
+                advancedResearchAdvice: { type: "STRING" },
+                closingMessage: { type: "STRING" }
+              }
+            };
+
+            // --- Main App Component ---
+            function App() {
+              const [resumeData, setResumeData] = useState(null);
+              const [jobDescription, setJobDescription] = useState('');
+              const [isGenerating, setIsGenerating] = useState(false);
+              const [error, setError] = useState('');
+              const [toolsUnlocked, setToolsUnlocked] = useState(false);
+              const [analysisResults, setAnalysisResults] = useState(null);
+              const [outreachResults, setOutreachResults] = useState(null);
+              const [interviewQuestions, setInterviewQuestions] = useState(null);
+              const [fullResumeText, setFullResumeText] = useState('');
+
+              // Phase 3 State
+              const [currentQIdx, setCurrentQIdx] = useState(0);
+              const [userAnswers, setUserAnswers] = useState(['', '', '']);
+              const [gradingResults, setGradingResults] = useState([null, null, null]);
+              const [isGrading, setIsGrading] = useState(false);
+              const [sessionSummary, setSessionSummary] = useState(null);
+              const [isSummarizing, setIsSummarizing] = useState(false);
+              
+              // Voice Engine State
+              const [isRecording, setIsRecording] = useState(false);
+              const [isPaused, setIsPaused] = useState(false);
+              const [timeLeft, setTimeLeft] = useState(180);
+              const [speechError, setSpeechError] = useState('');
+              
+              const recognitionRef = useRef(null);
+              const baseTextRef = useRef('');
+              const toolsRef = useRef(null);
+              const questionBoxRef = useRef(null);
+
+              useEffect(() => {
+                let interval;
+                if (isRecording && !isPaused && timeLeft > 0) {
+                  interval = setInterval(() => setTimeLeft(t => t - 1), 1000);
+                } else if (timeLeft === 0 && isRecording) {
+                  stopRecording();
+                }
+                return () => clearInterval(interval);
+              }, [isRecording, isPaused, timeLeft]);
+
+              useEffect(() => {
+                return () => { if (recognitionRef.current) try { recognitionRef.current.stop(); } catch(e) {} };
+              }, []);
+
+              const handleFileUpload = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                if (file.type === "application/pdf") {
+                  reader.onloadend = () => setResumeData({ type: 'pdf', base64: reader.result.split(',')[1], name: file.name });
+                  reader.readAsDataURL(file);
+                } else {
+                  reader.onloadend = () => setResumeData({ type: 'text', text: reader.result, name: file.name });
+                  reader.readAsText(file);
+                }
+              };
+
+              const handleUnlock = async () => {
+                if (!resumeData || !jobDescription.trim()) {
+                  setError("Please provide both your profile details and the Job Description.");
+                  return;
+                }
+                setError('');
+                setIsGenerating(true);
+                setToolsUnlocked(false);
+                setSessionSummary(null);
+                
+                try {
+                  const jdText = `Target Job Description:\n${jobDescription}\n\n`;
+                  const analysisPromise = callGemini("Elite Career Coach. No 'executive' except in 'Executive Summary'.", `${jdText}Evaluate alignment match score, summary, and 5 recommendations.`, resumeData, analysisSchema).then(setAnalysisResults);
+                  const outreachPromise = callGemini("Outreach Master. No 'executive'.", `${jdText}Explain outreach importance and provide 3 personalized templates.`, resumeData, outreachSchema).then(setOutreachResults);
+                  const questionsPromise = callGemini("Rigorous Interviewer. No 'executive'.", `${jdText}Generate 3 difficult behavioral questions with hidden motives.`, null, questionsSchema).then(setInterviewQuestions);
+                  const resumePromise = callGemini("Resume Architect. No 'executive'.", `${jdText}Rewrite doc in markdown.`, resumeData, null).then(setFullResumeText);
+
+                  await Promise.all([analysisPromise, outreachPromise, questionsPromise, resumePromise]);
+                  setToolsUnlocked(true);
+                  setTimeout(() => toolsRef.current?.scrollIntoView({ behavior: 'smooth' }), 300);
+                } catch (err) {
+                  setError("An error occurred during synthesis. Please try again.");
+                } finally {
+                  setIsGenerating(false);
+                }
+              };
+
+              const requestMicPermission = async () => {
+                try {
+                  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                  stream.getTracks().forEach(track => track.stop());
+                  return true;
+                } catch (err) {
+                  setSpeechError("Microphone access is required. Please check your browser permissions.");
+                  return false;
+                }
+              };
+
+              const startRecognitionEngine = () => {
+                const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SpeechRec) {
+                  setSpeechError("Speech recognition not supported in this browser.");
+                  return;
+                }
+
+                try {
+                  if (recognitionRef.current) try { recognitionRef.current.stop(); } catch(e) {}
+                  const recognition = new SpeechRec();
+                  recognition.continuous = true;
+                  recognition.interimResults = true;
+                  recognition.lang = 'en-US';
+
+                  baseTextRef.current = userAnswers[currentQIdx] ? userAnswers[currentQIdx] + ' ' : '';
+
+                  recognition.onresult = (event) => {
+                    let interim = '', final = '';
+                    for (let i = event.resultIndex; i < event.results.length; ++i) {
+                      if (event.results[i].isFinal) final += event.results[i][0].transcript;
+                      else interim += event.results[i][0].transcript;
+                    }
+                    if (final) baseTextRef.current += final + ' ';
+                    const updatedText = (baseTextRef.current + interim).trim();
+                    setUserAnswers(prev => {
+                      const next = [...prev];
+                      next[currentQIdx] = updatedText;
+                      return next;
+                    });
+                  };
+
+                  recognition.onerror = (e) => {
+                    if (e.error === 'not-allowed') setSpeechError("Mic access denied.");
+                    setIsRecording(false);
+                    setIsPaused(false);
+                  };
+
+                  recognition.onend = () => {
+                    if (!isPaused) setIsRecording(false);
+                  };
+
+                  recognition.start();
+                  recognitionRef.current = recognition;
+                  setIsRecording(true);
+                  setIsPaused(false);
+                } catch (err) {
+                  setSpeechError("Initialization error. Please try typing.");
+                  setIsRecording(false);
+                }
+              };
+
+              const toggleVoiceMode = async () => {
+                setSpeechError('');
+                if (isRecording && !isPaused) {
+                  if (recognitionRef.current) {
+                    setIsPaused(true);
+                    recognitionRef.current.stop();
+                  }
+                  return;
+                }
+                if (isRecording && isPaused) {
+                  startRecognitionEngine();
+                  return;
+                }
+                const hasPermission = await requestMicPermission();
+                if (hasPermission) {
+                  setTimeLeft(180);
+                  startRecognitionEngine();
+                }
+              };
+
+              const stopRecording = () => {
+                if (recognitionRef.current) try { recognitionRef.current.stop(); } catch(e) {}
+                setIsRecording(false);
+                setIsPaused(false);
+              };
+
+              const formatTime = (seconds) => {
+                const m = Math.floor(seconds / 60);
+                const s = seconds % 60;
+                return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+              };
+
+              const handleGradeSingleAnswer = async () => {
+                const answer = userAnswers[currentQIdx];
+                if (!answer.trim()) return;
+                if (isRecording) stopRecording();
+                
+                setIsGrading(true);
+                try {
+                  const q = interviewQuestions[currentQIdx];
+                  const result = await callGemini("Elite Interview Assessor. S.T.A.R evaluation focus. No 'executive'.", `JD: ${jobDescription}\nQ: ${q.question}\nA: ${answer}`, null, singleGradingSchema);
+                  
+                  const newGradingResults = [...gradingResults];
+                  newGradingResults[currentQIdx] = result;
+                  setGradingResults(newGradingResults);
+
+                  if (currentQIdx === 2) {
+                    generateCycleSummary(newGradingResults);
+                  }
+                } catch (err) { setError("Analysis failed."); } finally { setIsGrading(false); }
+              };
+
+              const handleNextQuestion = () => {
+                if (currentQIdx < 2) {
+                  setCurrentQIdx(currentQIdx + 1);
+                  setTimeout(() => {
+                    questionBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }, 100);
+                }
+              };
+
+              const generateCycleSummary = async (allGrades) => {
+                setIsSummarizing(true);
+                try {
+                  const dataString = allGrades.map((g, i) => `Q: ${interviewQuestions[i].question}\nScore: ${g.score1to100}/100\nFeedback: ${g.detailedAnalysis}`).join('\n\n');
+                  const summary = await callGemini(
+                    "World-Class Career Advice Professional. Expert in Executive Narrative. Focus on high-impact takeaways. No 'executive'.",
+                    `Synthesize these 3 performance evaluations into a professional takeaway. 
+                    Job Context: ${jobDescription}
+                    1. Synthesize overall performance.
+                    2. Identify core strengths.
+                    3. Provide priority focus areas.
+                    4. Suggest advanced research (like Glassdoor or company dossiers).
+                    5. Provide a warm, helpful closing wishing them luck.
+                    
+                    Evaluations:
+                    ${dataString}`,
+                    null,
+                    sessionSummarySchema
+                  );
+                  setSessionSummary(summary);
+                } catch (e) {
+                  console.error("Summary generation failed");
+                } finally {
+                  setIsSummarizing(false);
+                }
+              };
+
+              const getScoreColor = (score) => {
+                if (score >= 80) return 'text-[#10B981]';
+                if (score >= 50) return 'text-neutral-500';
+                return 'text-black';
+              };
+
+              return (
+                <div className="min-h-screen bg-[#FAFAFA] text-black font-sans selection:bg-[#10B981] selection:text-white leading-relaxed text-left">
+                  <style dangerouslySetInnerHTML={{__html: `
+                    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+                    body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+                    .neural-grid { background-image: radial-gradient(#D4D4D4 1px, transparent 1px); background-size: 24px 24px; }
+                    .tech-label { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.4em; color: #737373; }
+                    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+                    .animate-fade-in-up { animation: fadeInUp 1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+                    .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+                    .custom-scrollbar::-webkit-scrollbar-thumb { background: #D4D4D4; border-radius: 4px; }
+                  `}} />
+
+                  {/* Hero Section */}
+                  <header className="bg-white border-b border-neutral-200 py-24 px-6 sm:px-12 lg:px-24 relative overflow-hidden text-center">
+                    <div className="absolute inset-0 neural-grid opacity-40 pointer-events-none"></div>
+                    <div className="max-w-7xl mx-auto relative z-10">
+                      <div className="inline-flex items-center space-x-2 bg-neutral-100 text-black px-4 py-1.5 rounded-full tech-label mb-8 border border-neutral-200 shadow-sm">
+                        <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+                        <span className="text-black">HIREOVATE CAREER ACCELERATOR</span>
+                      </div>
+                      <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-black mb-8 leading-tight">
+                        Unlock your <br className="hidden md:block" />
+                        <span className="text-neutral-400">Free Accelerator Toolkit</span>
+                      </h1>
+                      <p className="text-lg md:text-xl text-neutral-500 mb-16 max-w-4xl mx-auto font-normal">
+                        The AI economy is changing how hiring works. Generic applications are being filtered out by algorithms before humans even see them. To secure your next role, you need to use these tools to your advantage. This free toolkit is designed to guide you on that journey. Start by identifying a target job, and our intelligence engine will equip you with the exact narrative, outreach strategy, and interview preparation you need to stand out.
+                      </p>
+
+                      <div className="relative max-w-5xl mx-auto mt-20 mb-8 bg-white border border-neutral-200 rounded-[3.5rem] p-10 md:p-16 shadow-2xl">
+                        <h3 className="tech-label text-neutral-400 mb-16 text-center">How It Works</h3>
+                        <div className="relative">
+                          <div className="hidden md:block absolute top-12 left-[15%] right-[15%] h-[1px] bg-neutral-100"></div>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 relative z-10">
+                            <div className="flex flex-col items-center group">
+                              <div className="w-24 h-24 bg-white border border-neutral-100 rounded-[1.5rem] flex items-center justify-center shadow-sm mb-6 relative group-hover:border-black transition-all">
+                                <span className="absolute -top-3 -right-3 w-8 h-8 bg-black text-white rounded-full flex items-center justify-center text-[10px] font-bold ring-4 ring-white shadow-sm">1</span>
+                                <FileText className="w-8 h-8 text-black" />
+                              </div>
+                              <h3 className="text-xl font-bold text-black mb-3">Provide Context</h3>
+                              <p className="text-neutral-500 text-sm leading-relaxed px-4 text-center">
+                                Upload your CV or LinkedIn profile, and paste the specific job description you want to target.
+                              </p>
+                            </div>
+
+                            <div className="flex flex-col items-center group">
+                              <div className="w-24 h-24 bg-white border border-neutral-100 rounded-[1.5rem] flex items-center justify-center shadow-sm mb-6 relative group-hover:border-black transition-all">
+                                <span className="absolute -top-3 -right-3 w-8 h-8 bg-black text-white rounded-full flex items-center justify-center text-[10px] font-bold ring-4 ring-white shadow-sm">2</span>
+                                <Zap className="w-8 h-8 text-black" />
+                              </div>
+                              <h3 className="text-xl font-bold text-black mb-3">AI Synthesis</h3>
+                              <p className="text-neutral-500 text-sm leading-relaxed px-4 text-center">
+                                Our system evaluates your match, rewrites your profile, and drafts highly personalized outreach messages.
+                              </p>
+                            </div>
+
+                            <div className="flex flex-col items-center group">
+                              <div className="w-24 h-24 bg-white border border-neutral-100 rounded-[1.5rem] flex items-center justify-center shadow-sm mb-6 relative group-hover:border-[#10B981] transition-all">
+                                <span className="absolute -top-3 -right-3 w-8 h-8 bg-[#10B981] text-white rounded-full flex items-center justify-center text-[10px] font-bold ring-4 ring-white shadow-sm">3</span>
+                                <Mic className="w-8 h-8 text-black" />
+                              </div>
+                              <h3 className="text-xl font-bold text-black mb-3">Master the Interview</h3>
+                              <p className="text-neutral-500 text-sm leading-relaxed px-4 text-center">
+                                Practice the toughest behavioral questions generated for the role and get premium graded feedback.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </header>
+
+                  <main className="max-w-7xl mx-auto px-6 sm:px-12 py-24">
+                    {/* Context Engine */}
+                    <section className="bg-white rounded-[2.5rem] shadow-sm border border-neutral-200 p-8 md:p-16 mb-24 relative overflow-hidden">
+                      <div className="mb-12 border-b border-neutral-100 pb-12">
+                        <h2 className="text-4xl font-semibold tracking-tight text-black text-left">The Context Engine</h2>
+                        <p className="text-neutral-500 mt-6 text-lg text-left leading-relaxed">provide us with your profile details and the Job Description you want to go after and then let us use our domain experience and the latest AI tools to help you on your way.</p>
+                      </div>
+
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                        <div className="flex flex-col space-y-4">
+                          <div className="flex flex-col space-y-1">
+                            <label className="tech-label text-black text-left tracking-[0.2em]">01. Candidate Profile</label>
+                            <p className="text-neutral-500 text-sm mb-4 text-left">Attach a Resume, CV, or a PDF of your LinkedIn profile.</p>
+                          </div>
+                          <div className="relative border border-neutral-200 rounded-[2.5rem] hover:border-black transition-all bg-[#FAFAFA] flex flex-col items-center justify-center p-12 h-80 text-center cursor-pointer">
+                            <input type="file" accept=".pdf,.txt" onChange={handleFileUpload} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
+                            {resumeData ? (
+                              <div className="flex flex-col items-center space-y-4">
+                                <FileText className="w-12 h-12 text-black" />
+                                <span className="font-semibold text-lg max-w-xs truncate">{resumeData.name}</span>
+                                <span className="tech-label text-[#10B981] flex items-center font-bold tracking-[0.2em]"><CheckCircle className="w-3 h-3 mr-2"/> Document Parsed</span>
+                              </div>
+                            ) : (
+                              <div className="flex flex-col items-center space-y-4 text-neutral-400 group">
+                                <div className="p-6 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform duration-300">
+                                  <UploadCloud className="w-10 h-10" />
+                                </div>
+                                <div>
+                                  <span className="font-semibold text-lg block text-neutral-400">Drop PDF or TXT Document</span>
+                                  <span className="text-xs mt-2 block text-neutral-400">Processed entirely in-browser.</span>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col space-y-4">
+                          <div className="flex flex-col space-y-1">
+                            <label className="tech-label text-black text-left tracking-[0.2em]">02. Target Specification</label>
+                            <p className="text-neutral-500 text-sm mb-4 text-left">Drop the URL for the job description, or paste the text.</p>
+                          </div>
+                          <textarea 
+                            value={jobDescription} onChange={(e) => setJobDescription(e.target.value)}
+                            placeholder="Paste the URL link to the job, or copy and paste the full job description text here..."
+                            className="w-full h-80 p-8 rounded-[2.5rem] border border-neutral-200 bg-[#FAFAFA] focus:bg-white focus:border-black outline-none text-base transition-all resize-none shadow-inner"
+                          />
+                        </div>
+                      </div>
+                      
+                      {error && (
+                        <div className="mt-10 bg-red-50 border border-red-100 p-6 rounded-2xl flex items-center text-red-800 text-sm font-medium text-left">
+                          <AlertCircle className="w-5 h-5 mr-3 flex-shrink-0" />
+                          {error}
+                        </div>
+                      )}
+
+                      <div className="mt-16 flex justify-end pt-10 border-t border-neutral-100">
+                        <button 
+                          onClick={handleUnlock} disabled={isGenerating || !resumeData || !jobDescription.trim()}
+                          className="bg-black text-white px-12 py-5 rounded-full font-bold text-lg hover:scale-105 transition-all shadow-xl disabled:opacity-40 flex items-center space-x-3"
+                        >
+                          {isGenerating ? (
+                            <>
+                              <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
+                              <span>Synthesizing Toolkit...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Zap className="w-5 h-5 fill-current" />
+                              <span>Unlock Career Accelerator Toolkit</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </section>
+
+                    {/* Tools Section */}
+                    {toolsUnlocked && (
+                      <div ref={toolsRef} className="space-y-24 animate-fade-in-up pb-24">
+                        
+                        {/* Phase 1: Profile Alignment */}
+                        <section className="bg-white rounded-[2.5rem] shadow-sm border border-neutral-200 overflow-hidden">
+                          <div className="bg-black p-8 md:p-16 relative overflow-hidden">
+                            <div className="absolute inset-0 neural-grid opacity-20 pointer-events-none"></div>
+                            <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-10">
+                              <div>
+                                <h3 className="tech-label text-neutral-400 mb-4 text-left">Phase 01</h3>
+                                <h2 className="text-4xl font-semibold text-white tracking-tight text-left">Profile Alignment</h2>
+                                <p className="text-neutral-400 mt-4 text-lg text-left">Statistical evaluation and narrative reconstruction.</p>
+                              </div>
+                              <div className="bg-neutral-900 p-8 rounded-[2.5rem] border border-neutral-800 text-center min-w-[200px]">
+                                <span className="tech-label text-neutral-400 block mb-4 text-center">Match Score</span>
+                                <div className="flex items-baseline justify-center">
+                                  <span className={`text-6xl font-extrabold tracking-tighter ${getScoreColor(analysisResults?.matchScore)}`}>{analysisResults?.matchScore}</span>
+                                  <span className="text-2xl text-neutral-500 ml-1">/100</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="p-8 md:p-16 space-y-16">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                              <div className="bg-[#FAFAFA] p-10 rounded-[2.5rem] border border-neutral-200 shadow-sm text-left">
+                                <h4 className="tech-label text-black mb-6 flex items-center"><FileText className="w-4 h-4 mr-3" /> Executive Summary</h4>
+                                <p className="text-neutral-600 leading-relaxed text-sm">{analysisResults?.executiveSummary}</p>
+                              </div>
+                              <div className="bg-[#FAFAFA] p-10 rounded-[2.5rem] border border-neutral-200 shadow-sm text-left">
+                                <h4 className="tech-label text-black mb-6 flex items-center"><Lightbulb className="w-4 h-4 mr-3" /> Improvement Focus</h4>
+                                <p className="text-neutral-600 leading-relaxed text-sm">{analysisResults?.focusAreas}</p>
+                              </div>
+                            </div>
+                            <div className="space-y-8">
+                              {analysisResults?.recommendations?.map((item, idx) => (
+                                <div key={idx} className="border border-neutral-200 rounded-[2.5rem] p-10 bg-white shadow-sm text-left">
+                                  <p className="text-lg font-bold text-black mb-8">{idx + 1}. {item.advice}</p>
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div className="bg-[#FAFAFA] p-8 rounded-3xl border border-neutral-200">
+                                      <span className="tech-label text-neutral-400 mb-4 block">Original</span>
+                                      <p className="text-neutral-500 text-xs italic leading-relaxed">"{item.originalExample}"</p>
+                                    </div>
+                                    <div className="bg-white p-8 rounded-3xl border-2 border-black relative">
+                                      <span className="tech-label text-black mb-4 block flex items-center"><Sparkles className="w-3 h-3 mr-2" /> Rewritten Alignment</span>
+                                      <p className="text-black font-medium text-xs leading-relaxed">"{item.rewrittenExample}"</p>
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                            <div className="mt-16 bg-[#FAFAFA] border border-neutral-200 rounded-[3.5rem] p-10 shadow-inner text-left">
+                              <div className="flex justify-between items-center mb-10"><h4 className="font-bold text-black text-2xl">Synthesized Document</h4><button onClick={() => copyToClipboard(fullResumeText)} className="bg-white border border-neutral-200 text-black px-6 py-3 rounded-full text-sm font-bold flex items-center gap-2 shadow-sm hover:bg-neutral-50"><Copy className="w-4 h-4" /> Copy Document</button></div>
+                              <div className="whitespace-pre-wrap font-mono text-sm text-neutral-600 leading-relaxed overflow-y-auto max-h-[600px] bg-white p-10 rounded-[2.5rem] border border-neutral-200 custom-scrollbar shadow-sm">{fullResumeText}</div>
+                            </div>
+                          </div>
+                        </section>
+
+                        {/* Phase 2: Systematic Outreach */}
+                        <section className="bg-white rounded-[2.5rem] shadow-sm border border-neutral-200 overflow-hidden">
+                           <div className="bg-black p-8 md:p-16 relative overflow-hidden border-b border-neutral-800">
+                            <div className="absolute inset-0 neural-grid opacity-20 pointer-events-none"></div>
+                            <div className="relative z-10">
+                              <h3 className="tech-label text-neutral-400 mb-4 text-left">Phase 02</h3>
+                              <h2 className="text-4xl font-semibold text-white tracking-tight text-left">Systematic Outreach</h2>
+                              <p className="text-neutral-400 mt-4 text-lg text-left">Direct acquisition strategies to bypass the application filter.</p>
+                            </div>
+                          </div>
+
+                          <div className="p-8 md:p-16 space-y-12">
+                            <div className="bg-[#FAFAFA] border border-neutral-200 rounded-[2.5rem] p-10 mb-12 shadow-sm text-left">
+                              <h4 className="tech-label text-black mb-6 flex items-center"><TrendingUp className="w-4 h-4 mr-3" /> Strategic Logic</h4>
+                              <p className="text-neutral-600 leading-relaxed text-sm">{outreachResults?.outreachImportance}</p>
+                            </div>
+
+                            <div className="space-y-8">
+                              {outreachResults?.templates?.map((pitch, idx) => (
+                                <div key={idx} className="group border border-neutral-200 rounded-[2.5rem] bg-white hover:border-black transition-colors shadow-sm overflow-hidden flex flex-col xl:flex-row">
+                                  <div className="p-10 xl:w-2/3 relative text-left">
+                                    <button 
+                                      onClick={() => copyToClipboard(`Subject: ${pitch.subjectLine}\n\n${pitch.messageBody}`)}
+                                      className="absolute top-10 right-10 bg-[#FAFAFA] p-3 rounded-xl border border-neutral-200 hover:bg-neutral-100 transition-colors"
+                                    >
+                                      <Copy className="w-4 h-4" />
+                                    </button>
+                                    <span className="tech-label text-neutral-400 mb-8 block">{pitch.strategyName}</span>
+                                    <div className="space-y-6">
+                                      <div>
+                                        <span className="tech-label text-neutral-500 block mb-2">Subject Line</span>
+                                        <p className="text-black font-bold text-lg">{pitch.subjectLine}</p>
+                                      </div>
+                                      <div>
+                                        <span className="tech-label text-neutral-500 block mb-2">Message Body</span>
+                                        <p className="text-neutral-700 text-sm leading-relaxed whitespace-pre-wrap font-light border-l-2 border-neutral-100 pl-6 py-2">
+                                          {pitch.messageBody}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div className="bg-[#FAFAFA] p-10 xl:w-1/3 border-t xl:border-t-0 xl:border-l border-neutral-200 text-left">
+                                    <h4 className="tech-label text-black mb-6 flex items-center"><Eye className="w-4 h-4 mr-3" /> Cognitive Edge</h4>
+                                    <p className="text-neutral-500 text-xs italic leading-loose">
+                                      {pitch.psychologicalAngle}
+                                    </p>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </section>
+
+                        {/* Phase 3: Interview Mastery */}
+                        <section className="bg-white rounded-[2.5rem] shadow-sm border border-neutral-200 overflow-hidden">
+                           <div className="bg-black p-8 md:p-16 relative overflow-hidden border-b border-neutral-800">
+                            <div className="absolute inset-0 neural-grid opacity-20 pointer-events-none"></div>
+                            <div className="relative z-10">
+                              <h3 className="tech-label text-neutral-400 mb-4 text-left">Phase 03</h3>
+                              <h2 className="text-4xl font-semibold text-white tracking-tight text-left">Interview Mastery</h2>
+                              <p className="text-neutral-400 mt-4 text-lg text-left">Simulated behavioral defense with executive grading.</p>
+                            </div>
+                          </div>
+
+                          <div className="p-8 md:p-16 bg-[#FAFAFA]">
+                            {speechError && <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-2xl flex items-center shadow-sm mb-10 text-left"><AlertCircle className="w-5 h-5 mr-3 flex-shrink-0" /><p className="text-sm font-medium">{speechError}</p></div>}
+
+                            <div ref={questionBoxRef} className="bg-white border border-neutral-200 rounded-[3.5rem] shadow-2xl overflow-hidden">
+                              <div className="bg-white border-b border-neutral-100 p-6 md:px-12 flex items-center justify-between">
+                                <div className="flex space-x-3">
+                                  {[0, 1, 2].map((step) => <div key={step} className={`h-1.5 w-12 md:w-20 rounded-full transition-all duration-500 ${step === currentQIdx ? 'bg-black' : gradingResults[step] ? 'bg-[#10B981]' : 'bg-neutral-200'}`} />)}
+                                </div>
+                                <span className="tech-label text-neutral-400">Question {currentQIdx + 1} of 3</span>
+                              </div>
+
+                              <div className="p-8 md:p-12 border-b border-neutral-100">
+                                <div className="flex flex-col lg:flex-row gap-10 items-start">
+                                  <div className="lg:w-3/5 text-left"><h4 className="font-semibold text-2xl md:text-3xl text-black leading-snug tracking-tight">"{interviewQuestions[currentQIdx]?.question}"</h4></div>
+                                  <div className="lg:w-2/5 bg-[#FAFAFA] rounded-3xl p-8 border border-neutral-200 text-left shadow-sm">
+                                     <h5 className="tech-label text-black mb-4 flex items-center"><Eye className="w-4 h-4 mr-3" /> Hidden Motive</h5>
+                                     <p className="text-sm text-neutral-600 leading-relaxed">{interviewQuestions[currentQIdx]?.hiddenMotive}</p>
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              <div className="p-8 md:p-12">
+                                {!gradingResults[currentQIdx] ? (
+                                  <div className="space-y-6 text-left">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                      <label className="tech-label text-neutral-400">Candidate Response</label>
+                                      <div className="flex items-center space-x-4">
+                                        {isRecording && (
+                                          <div className="flex items-center space-x-2 bg-neutral-100 text-black px-4 py-2 rounded-full border border-neutral-200 shadow-sm">
+                                            <Clock className="w-4 h-4 animate-pulse text-[#10B981]" />
+                                            <span className="font-mono font-bold text-sm">{formatTime(timeLeft)}</span>
+                                            {isPaused && <span className="tech-label ml-2 text-neutral-400">Thinking...</span>}
+                                          </div>
+                                        )}
+                                        <button
+                                          onClick={toggleVoiceMode}
+                                          className={`flex items-center space-x-3 px-8 py-3 rounded-full font-bold text-sm transition-all shadow-lg ${
+                                            isRecording && !isPaused ? 'bg-black text-white' : 'bg-white border border-neutral-200 text-black hover:bg-neutral-50'
+                                          }`}
+                                        >
+                                          {isRecording && !isPaused ? (
+                                            <><Square className="w-4 h-4 fill-current mr-2"/> Pause thinking</>
+                                          ) : isPaused ? (
+                                            <><Play className="w-4 h-4 fill-current mr-2"/> Continue Response</>
+                                          ) : (
+                                            <><Mic className="w-4 h-4 mr-2"/> Start Recording</>
+                                          )}
+                                        </button>
+                                      </div>
+                                    </div>
+
+                                    <textarea
+                                      value={userAnswers[currentQIdx]}
+                                      onChange={(e) => { const n = [...userAnswers]; n[currentQIdx] = e.target.value; setUserAnswers(n); }}
+                                      placeholder="Speak your answer or type it here using the S.T.A.R method..."
+                                      className={`w-full h-56 p-8 rounded-[2.5rem] border transition-all resize-none outline-none text-base leading-relaxed shadow-inner ${isRecording && !isPaused ? 'border-black bg-white ring-4 ring-neutral-50' : 'border-neutral-200 bg-[#FAFAFA] focus:bg-white focus:border-black'}`}
+                                    />
+
+                                    <div className="flex justify-end pt-6">
+                                       <button 
+                                        onClick={handleGradeSingleAnswer}
+                                        disabled={isGrading || (isRecording && !isPaused) || !userAnswers[currentQIdx].trim()}
+                                        className="bg-black text-white px-10 py-4 rounded-full font-bold hover:bg-neutral-800 transition-all shadow-xl disabled:opacity-30"
+                                      >
+                                        {isGrading ? 'Evaluating Performance...' : 'Evaluate Performance'}
+                                      </button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="animate-fade-in-up text-left">
+                                    <div className="flex items-center justify-between mb-10 border-b border-neutral-100 pb-8">
+                                      <h4 className="text-2xl font-bold text-black tracking-tight">Assessment Output</h4>
+                                      <div className="text-right">
+                                         <span className="tech-label text-neutral-400 block mb-2 text-left shadow-sm">Performance Score</span>
+                                         <span className={`text-5xl font-extrabold tracking-tighter ${getScoreColor(gradingResults[currentQIdx].score1to100)}`}>
+                                           {gradingResults[currentQIdx].score1to100}<span className="text-2xl text-neutral-300 font-normal text-left shadow-sm">/100</span>
+                                         </span>
+                                      </div>
+                                    </div>
+                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-12">
+                                      <div className="space-y-8 text-left">
+                                        <div>
+                                          <h5 className="tech-label text-black mb-4 flex items-center"><AlertCircle className="w-4 h-4 mr-3" /> Detailed Breakdown</h5>
+                                          <p className="text-base text-neutral-600 leading-relaxed text-left shadow-sm">{gradingResults[currentQIdx].detailedAnalysis}</p>
+                                        </div>
+                                        <div className="bg-[#FAFAFA] p-8 rounded-3xl border border-neutral-200 text-left shadow-sm">
+                                          <h5 className="tech-label text-black mb-4">Strategic Misses</h5>
+                                          <p className="text-sm text-neutral-600 leading-relaxed text-left shadow-sm">{gradingResults[currentQIdx].improvementAreas}</p>
+                                        </div>
+                                      </div>
+                                      <div className="bg-black p-10 rounded-[2.5rem] text-white text-left shadow-xl">
+                                        <h5 className="tech-label text-[#10B981] mb-6 flex items-center"><Sparkles className="w-4 h-4 mr-3" /> Ideal Defense</h5>
+                                        <p className="text-base text-neutral-300 leading-relaxed italic text-left shadow-sm">"{gradingResults[currentQIdx].recommendedAnswer}"</p>
+                                      </div>
+                                    </div>
+
+                                    {/* Practice Session Synthesis Section */}
+                                    {sessionSummary && currentQIdx === 2 && (
+                                      <div className="bg-white border-2 border-[#10B981] rounded-[2.5rem] p-10 mb-12 shadow-xl animate-fade-in-up text-left relative overflow-hidden">
+                                        <div className="absolute top-0 right-0 p-8">
+                                           <button 
+                                            onClick={copySummaryToClipboard}
+                                            className="bg-neutral-100 border border-neutral-200 p-4 rounded-xl hover:bg-neutral-200 transition-colors"
+                                            title="Copy Synthesis"
+                                          >
+                                            <Copy className="w-5 h-5" />
+                                          </button>
+                                        </div>
+                                        <h4 className="text-2xl font-bold text-black mb-6 flex items-center">
+                                          <Target className="w-6 h-6 mr-3 text-[#10B981]" />
+                                          Practice Session Synthesis
+                                        </h4>
+                                        <p className="text-neutral-600 text-sm leading-relaxed mb-8 border-b border-neutral-100 pb-8">{sessionSummary.overallSynthesis}</p>
+                                        
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 mb-8">
+                                          <div>
+                                            <h5 className="tech-label text-[#10B981] mb-4">Core Strengths</h5>
+                                            <ul className="space-y-3">
+                                              {sessionSummary.keyStrengths.map((s, i) => (
+                                                <li key={i} className="flex items-start text-xs font-medium text-black">
+                                                  <CheckCircle className="w-4 h-4 mr-3 text-[#10B981] flex-shrink-0 mt-0.5" />
+                                                  {s}
+                                                </li>
+                                              ))}
+                                            </ul>
+                                          </div>
+                                          <div>
+                                            <h5 className="tech-label text-black mb-4">Priority Focus Areas</h5>
+                                            <ul className="space-y-3">
+                                              {sessionSummary.priorityFocusAreas.map((f, i) => (
+                                                <li key={i} className="flex items-start text-xs font-medium text-black">
+                                                  <TrendingUp className="w-4 h-4 mr-3 text-neutral-400 flex-shrink-0 mt-0.5" />
+                                                  {f}
+                                                </li>
+                                              ))}
+                                            </ul>
+                                          </div>
+                                        </div>
+                                        
+                                        <div className="mt-8 p-8 bg-neutral-900 rounded-3xl text-white">
+                                           <h5 className="tech-label text-[#10B981] mb-4 flex items-center">
+                                             <Globe className="w-4 h-4 mr-3" />
+                                             Advanced Research Strategy
+                                           </h5>
+                                           <p className="text-sm leading-relaxed text-neutral-300 italic">
+                                             {sessionSummary.advancedResearchAdvice}
+                                           </p>
+                                           <p className="text-xs mt-4 text-neutral-500">
+                                             💡 Pro Tip: Check the company's Glassdoor "Interviews" section. Search for the specific role title to find exact questions leaked by previous candidates.
+                                           </p>
+                                        </div>
+
+                                        <div className="mt-12 text-center p-10 bg-[#FAFAFA] rounded-[2rem] border border-neutral-100">
+                                           <Sparkles className="w-8 h-8 text-[#10B981] mx-auto mb-4" />
+                                           <h5 className="text-xl font-bold text-black mb-3">Congratulations!</h5>
+                                           <p className="text-sm text-neutral-600 leading-relaxed max-w-lg mx-auto">
+                                             {sessionSummary.closingMessage}
+                                           </p>
+                                        </div>
+                                      </div>
+                                    )}
+
+                                    {isSummarizing && currentQIdx === 2 && (
+                                      <div className="mb-12 flex flex-col items-center justify-center p-12 bg-neutral-50 rounded-[2.5rem] border border-neutral-100">
+                                         <div className="w-8 h-8 border-4 border-[#10B981]/20 border-t-[#10B981] rounded-full animate-spin mb-4"></div>
+                                         <p className="tech-label text-neutral-400">Synthesizing World-Class Career Synthesis...</p>
+                                      </div>
+                                    )}
+
+                                    <div className="bg-[#FAFAFA] border border-neutral-200 rounded-[2.5rem] p-8 flex flex-col md:flex-row items-center justify-between gap-6 mb-12 shadow-sm text-left">
+                                      <div>
+                                        <h5 className="text-lg font-bold text-black mb-2 tracking-tight">Require strategic transition support?</h5>
+                                        <p className="text-sm text-neutral-500">Get dedicated, high-touch guidance from the expert team at Hireovate.</p>
+                                      </div>
+                                      <a href="https://recruitovate.com" target="_blank" rel="noreferrer" className="bg-white border border-neutral-200 text-black px-8 py-4 rounded-full text-sm font-bold hover:bg-neutral-100 transition-colors flex items-center whitespace-nowrap shadow-sm">
+                                        Contact Hireovate <ArrowUpRight className="w-4 h-4 ml-2" />
+                                      </a>
+                                    </div>
+
+                                    <div className="flex flex-col sm:flex-row items-center justify-between border-t border-neutral-100 pt-8 gap-4">
+                                      <button onClick={() => {
+                                        setCurrentQIdx(Math.max(0, currentQIdx - 1));
+                                        setTimeout(() => questionBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+                                      }} disabled={currentQIdx === 0} className="flex items-center text-neutral-400 hover:text-black font-semibold uppercase tracking-wider text-xs disabled:opacity-30"><ChevronLeft className="w-4 h-4 mr-2" /> Back</button>
+                                      
+                                      {currentQIdx < 2 ? (
+                                        <button onClick={handleNextQuestion} className="bg-black text-white px-8 py-4 rounded-full font-bold text-sm shadow-md">Next Question</button>
+                                      ) : (
+                                        <div className="text-[#10B981] font-bold bg-[#10B981]/10 px-8 py-4 rounded-full border border-[#10B981]/20 text-sm flex items-center">
+                                          <CheckCircle className="w-4 h-4 mr-2" />
+                                          <span>Simulation Complete</span>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </section>
+                  </div>
+                )}
+              </main>
+
+              {/* RESTORED: Footer matching image_265948.png perfectly */}
+              <footer className="bg-[#171717] text-white py-24 px-6 sm:px-12 lg:px-24">
+                <div className="max-w-7xl mx-auto">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 pb-20 border-b border-neutral-800">
+                    {/* Branding & Mission */}
+                    <div className="space-y-10 text-left">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-md">
+                          <Briefcase className="w-6 h-6 text-black" />
+                        </div>
+                        <span className="text-2xl font-black tracking-tighter uppercase text-white">Hireovate</span>
+                      </div>
+                      
+                      <div className="space-y-6">
+                        <h4 className="text-xl font-bold tracking-tight text-white/90">Beyond the Accelerator</h4>
+                        <p className="text-neutral-400 text-[15px] leading-relaxed max-w-xl">
+                          If you want to get even more help using world class executive recruitment hiring techniques but re-engineered for job seeking, like mapping out who the hiring managers, recruiters, HR professionals associated with the job, enriching data to get their contact details, developing sequences for outreach to maximise response rates, preparing even in more detail with sentiment analysis around company's cultures, deep dive into interview dossiers on people interviewing you, doing deep dive analysis on unit economics of company, leadership of the company and future valuation potential, etc... 
+                        </p>
+                        <p className="text-neutral-500 text-[15px] italic">
+                          There is a lot more than this, then you can check out in more details the services of Hireovate.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* CTA & Services Link */}
+                    <div className="flex flex-col justify-center items-start lg:items-end space-y-12">
+                      <div className="bg-neutral-900/50 p-10 rounded-[2.5rem] border border-neutral-800 text-left w-full max-w-md shadow-2xl">
+                        <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-[0.2em] mb-6 block">Direct Consultation</span>
+                        <h3 className="text-2xl font-bold mb-6 leading-tight text-white">Elite Strategic <br/>Career Transition</h3>
+                        <p className="text-neutral-400 text-sm mb-10 leading-relaxed">
+                          Bypass the algorithmic noise. We help high-impact leaders secure their next role using institutional recruitment logic.
+                        </p>
+                        <a 
+                          href="https://recruitovate.com" 
+                          target="_blank" 
+                          rel="noreferrer"
+                          className="inline-flex items-center bg-[#10B981] text-white px-8 py-4 rounded-full font-bold hover:scale-105 transition-all shadow-lg"
+                        >
+                          Explore Hireovate <ArrowUpRight className="w-4 h-4 ml-2"/>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-10 flex flex-col md:flex-row justify-between items-center gap-6">
+                    <div className="text-neutral-500 text-xs font-medium tracking-widest uppercase">
+                      © 2026 HIREOVATE. ALL RIGHTS RESERVED.
+                    </div>
+                    <div className="flex space-x-8 text-neutral-500 text-xs font-bold uppercase tracking-widest">
+                      <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
+                      <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
+                      <a href="#" className="hover:text-white transition-colors">Cookie Policy</a>
+                    </div>
+                  </div>
+                </div>
+              </footer>
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    })();
+    </script>
+</body>
+</html>
